@@ -209,6 +209,16 @@ docker compose exec -e ALLOW_DEMO_SEED=true backend npm run db:seed:demo     # o
 - `docker-compose.yml` usa su propio proyecto (`cityfix-stack`); `docker-compose.dev.yml` es solo PostgreSQL para
   desarrollo, con otra base de datos.
 
+## Cambios de esta entrega
+
+- **Consultas más ligeras:** sólo se cuentan los comentarios de los reportes de la página; el mapa evita calcular un total que no usa.
+- **Búsquedas más rápidas:** se agregan índices para título, descripción y orden por estado y fecha. La migración requiere `pg_trgm` en PostgreSQL.
+- **Demo más fácil:** nuevos comandos para iniciar, cargar datos, comprobar y detener el entorno Docker.
+- **Pruebas automáticas:** GitHub Actions prepara las bases de pruebas y comprueba la web y la API del stack.
+- **Configuración local:** los scripts de datos leen `.env`; los secretos y registros locales quedan fuera de Git y de las imágenes.
+
+Consulta la [guía breve de ejecución](devops/README.md).
+
 ## CI y publicación de imágenes
 
 `.github/workflows/ci.yml` corre en cada pull request y en cada push a `main`: lint, build, tests con cobertura y E2E;

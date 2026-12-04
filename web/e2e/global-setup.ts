@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { E2E_DATABASE_URL } from '../playwright.config';
 
 /**
- * Prepara la BD de E2E sin borrar nada: aplica migraciones (crea la BD si no existe) y corre el seed,
+ * Prepara la BD de E2E sin borrar nada: aplica migraciones sobre una BD existente y corre el seed,
  * que solo inserta lo que falte (admin, operador, categorías). Cada test usa datos con sufijo único,
  * así que no necesita una BD vacía y se puede correr las veces que sea.
  */

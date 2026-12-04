@@ -52,7 +52,7 @@ export const reportService = {
   /** Reportes con ubicación para el mapa. Si se supera el límite, se conservan los abiertos (orden del enum). */
   async map(q: MapReportsQuery) {
     const where = { ...buildWhere(q), latitude: { not: null }, longitude: { not: null } };
-    const { rows } = await reportRepo.list(where, [{ status: 'asc' }, { createdAt: 'desc' }], 0, MAP_REPORTS_LIMIT);
+    const rows = await reportRepo.listForMap(where, MAP_REPORTS_LIMIT);
     return rows.map(toReportDto);
   },
 

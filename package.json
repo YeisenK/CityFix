@@ -15,7 +15,11 @@
     "db:seed": "npm run db:seed --workspace @cityfix/backend",
     "lint": "npm run lint --workspaces --if-present",
     "test:e2e": "npm run test:e2e --workspace @cityfix/web",
-    "db:seed:demo": "npm run db:seed:demo --workspace @cityfix/backend"
+    "db:seed:demo": "npm run db:seed:demo --workspace @cityfix/backend",
+    "demo:up": "node devops/demo.mjs up",
+    "demo:seed": "node devops/demo.mjs seed",
+    "demo:smoke": "node devops/demo.mjs smoke",
+    "demo:stop": "node devops/demo.mjs stop"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,

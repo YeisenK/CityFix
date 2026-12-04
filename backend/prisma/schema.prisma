@@ -73,6 +73,9 @@ model Report {
   @@index([assigneeId])
   @@index([createdAt])
   @@index([updatedAt])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "Report_title_trgm_idx")
+  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "Report_description_trgm_idx")
   @@unique([authorId, clientId])
 }
 
