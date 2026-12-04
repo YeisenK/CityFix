@@ -9,3 +9,6 @@ backend/tests/.uploads
 web/test-results
 web/playwright-report
 mobile
+
+# Secretos y registros locales de operación
+**/.runtime

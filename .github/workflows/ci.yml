@@ -33,6 +33,10 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npx prisma generate --schema=backend/prisma/schema.prisma
+      - name: Crear bases aisladas de pruebas
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE cityfix_test;'
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE cityfix_e2e;'
       - run: npm run lint
       - run: npm run build
       - run: npm test
@@ -74,6 +78,20 @@ jobs:
           curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8080/api/health
           curl --fail -s http://localhost:8080/ | grep -q 'id="root"'
           curl --fail -s -D - -o /dev/null http://localhost:8080/mapa | grep -qi '^content-security-policy:'
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Preparar cuentas de prueba del stack aislado
+        run: docker compose exec -T backend npm run db:seed
+      - name: Comprobar contratos de API y web desplegados
+        env:
+          SMOKE_REPORT: devops/.runtime/smoke.json
+        run: node devops/smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-stack
+          path: devops/.runtime/smoke.json
+          if-no-files-found: ignore
       - name: Tamaño de las imágenes
         run: docker images --format '{{.Repository}} {{.Size}}' | grep cityfix
       - if: failure()

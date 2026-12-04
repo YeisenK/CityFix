@@ -1,23 +1,48 @@
 import type { Prisma, ReportStatus } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 
-export const reportInclude = {
+const reportRelations = {
   category: { select: { id: true, name: true } },
   author: { select: { id: true, name: true } },
   assignee: { select: { id: true, name: true } },
+} satisfies Prisma.ReportInclude;
+
+export const reportInclude = {
+  ...reportRelations,
   _count: { select: { comments: true } },
 } satisfies Prisma.ReportInclude;
 
 export type ReportRow = Prisma.ReportGetPayload<{ include: typeof reportInclude }>;
 
+async function readPage(
+  tx: Prisma.TransactionClient,
+  where: Prisma.ReportWhereInput,
+  orderBy: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[],
+  skip: number,
+  take: number,
+): Promise<ReportRow[]> {
+  // Limit the page first; counting every report's comments made even small pages expensive.
+  const rows = await tx.report.findMany({ where, orderBy, skip, take, include: reportRelations });
+  if (!rows.length) return [];
+  const counts = await tx.comment.groupBy({
+    by: ['reportId'], where: { reportId: { in: rows.map((row) => row.id) } }, _count: { _all: true },
+  });
+  const byId = new Map(counts.map((count) => [count.reportId, count._count._all]));
+  return rows.map((row) => ({ ...row, _count: { comments: byId.get(row.id) ?? 0 } }));
+}
+
+// All page data, comment counts and totals come from the same database snapshot.
+const pageTransaction = { isolationLevel: 'RepeatableRead' as const, timeout: 10000 };
+
 export const reportRepo = {
   async list(where: Prisma.ReportWhereInput, orderBy: Prisma.ReportOrderByWithRelationInput | Prisma.ReportOrderByWithRelationInput[], skip: number, take: number) {
-    const [rows, total] = await prisma.$transaction([
-      prisma.report.findMany({ where, orderBy, skip, take, include: reportInclude }),
-      prisma.report.count({ where }),
-    ]);
-    return { rows, total };
+    return prisma.$transaction(async (tx) => ({
+      rows: await readPage(tx, where, orderBy, skip, take),
+      total: await tx.report.count({ where }),
+    }), pageTransaction);
   },
+  listForMap: (where: Prisma.ReportWhereInput, take: number) =>
+    prisma.$transaction((tx) => readPage(tx, where, [{ status: 'asc' }, { createdAt: 'desc' }], 0, take), pageTransaction),
   findByClientId: (authorId: string, clientId: string) =>
     prisma.report.findUnique({ where: { authorId_clientId: { authorId, clientId } }, include: reportInclude }),
   findById: (id: string) => prisma.report.findUnique({ where: { id }, include: reportInclude }),

@@ -1,3 +1,4 @@
+import 'dotenv/config';
 // Datos de demostración en Oaxaca de Juárez. Se puede correr varias veces sin duplicar (clientId fijo).
 // Requiere antes `seed.ts` (categorías, admin y operador). NO usar en producción: contraseñas conocidas.
 import { PrismaClient, type ReportStatus } from '@prisma/client';

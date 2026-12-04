@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 /**
- * E2E contra el backend real y una BD propia (`cityfix_e2e`) que se borra y se siembra al empezar.
+ * E2E contra el backend real y una BD propia (`cityfix_e2e`) que debe existir antes de empezar; el setup aplica migraciones y siembra sin borrar datos.
  * Variables: E2E_DATABASE_URL, E2E_API_PORT (3100), E2E_WEB_PORT (5190).
  */
 const API_PORT = Number(process.env.E2E_API_PORT ?? 3100);
